@@ -1,0 +1,33 @@
+name: "Test deploy script"
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Ensure tag commit is reachable from aws-dev
+        run: |
+          set -euo pipefail
+          git fetch origin main --depth=200
+          TAG_SHA="${GITHUB_SHA}"
+          
+          if git merge-base --is-ancestor "$TAG_SHA" "origin/main"; then
+            echo "OK: tag commit is on aws-dev history"
+          else
+            echo "ERROR: tag commit is NOT on aws-dev. Refusing deploy."
+            exit 1
+          fi
+
+      - name: Display message
+        run: echo "This is a test deploy script triggered by a tag push."
